@@ -18,6 +18,8 @@ export interface SettingsStore {
     profilingMode?: "warm" | "cold";
     chromiumLoggingEnabled?: boolean;
     disableHardwareAcceleration?: boolean;
+    closeToTray?: boolean;
+    startMinimized?: boolean;
 }
 
 const defaultSettings = {
@@ -27,6 +29,8 @@ const defaultSettings = {
     rolloutProportion: 1 - Math.random(),
     appCacheEnabled: true,
     mailtoBannerDismissedPermanently: false,
+    closeToTray: true,
+    startMinimized: false,
 } as const satisfies SettingsStore;
 
 export const updateSettings = (settings: Partial<SettingsStore>) => {
@@ -61,6 +65,16 @@ export const getSettings = (): SettingsStore => {
 
         if (settings.mailtoBannerDismissedPermanently === undefined) {
             settings.mailtoBannerDismissedPermanently = false;
+            saveDefaults = true;
+        }
+
+        if (settings.closeToTray === undefined) {
+            settings.closeToTray = defaultSettings.closeToTray;
+            saveDefaults = true;
+        }
+
+        if (settings.startMinimized === undefined) {
+            settings.startMinimized = defaultSettings.startMinimized;
             saveDefaults = true;
         }
 
