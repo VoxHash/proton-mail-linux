@@ -21,6 +21,7 @@ jest.mock("electron", () => {
         },
         app: {
             quit: jest.fn(),
+            on: jest.fn(),
         },
     };
 });
