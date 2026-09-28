@@ -12,6 +12,7 @@ import { mainLogger, viewLogger } from "../log";
 import { registerWindowEventLog } from "../log/appEventLog";
 import { setApplicationMenu } from "../menus/menuApplication";
 import { createContextMenu } from "../menus/menuContext";
+import { isAppQuitting } from "../tray/appQuitting";
 import {
     getLocalID,
     isAccountLogin,
@@ -135,6 +136,10 @@ export const viewCreationAppStartup = async () => {
             return;
         }
 
+        if (isAppQuitting()) {
+            return;
+        }
+
         event.preventDefault();
 
         if (isMac) {
@@ -197,7 +202,9 @@ export const viewCreationAppStartup = async () => {
 
     loadURL("mail", getAppURL().mail).then(() => {
         showView("mail");
-        mainWindow!.show();
+        if (!getSettings().startMinimized) {
+            mainWindow!.show();
+        }
         profiler.markWindowShownAndWriteReport();
     });
 };
@@ -827,6 +834,10 @@ export const bringWindowToFront = () => {
     if (isWindows) {
         mainLogger.debug("Main window topMost On, focus and Off");
         mainWindow.setAlwaysOnTop(true);
+    }
+
+    if (isLinux || isWindows) {
+        mainWindow.setSkipTaskbar(false);
     }
 
     mainWindow.show();
