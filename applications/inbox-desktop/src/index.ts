@@ -42,6 +42,8 @@ import fs from "node:fs";
 import { quitTracker } from "./utils/log/quitTracker";
 import { authStatusPoller } from "./utils/auth/authPoller";
 import { enableNotInAccountMenuItems } from "./utils/menus/menuApplication";
+import { createTrayIcon } from "./utils/tray/tray";
+import { setAppQuitting } from "./utils/tray/appQuitting";
 
 (async function () {
     const PROFILER_IIFE_START = Date.now();
@@ -130,6 +132,7 @@ import { enableNotInAccountMenuItems } from "./utils/menus/menuApplication";
     }
 
     quitTracker.setBeforeQuitHandler(() => {
+        setAppQuitting(true);
         const mainWindow = getMainWindow();
 
         if (!isWindowValid(mainWindow) || updateDownloaded) {
@@ -148,6 +151,11 @@ import { enableNotInAccountMenuItems } from "./utils/menus/menuApplication";
 
     if (!isMac) {
         app.on("window-all-closed", () => {
+            if (getSettings().closeToTray !== false) {
+                mainLogger.info("All windows closed, keeping process alive for tray");
+                return;
+            }
+
             mainLogger.info("All windows closed");
             quitTracker.setReason("all-windows-closed");
             app.quit();
@@ -191,6 +199,7 @@ import { enableNotInAccountMenuItems } from "./utils/menus/menuApplication";
     // After this point the main window and views have been created
     profiler.mark("pre-view-creation");
     viewCreationAppStartup();
+    createTrayIcon();
     metrics.initialize();
 
     const settings = getSettings();
@@ -211,7 +220,10 @@ import { enableNotInAccountMenuItems } from "./utils/menus/menuApplication";
 
         if (!getMainWindow()) {
             viewCreationAppStartup();
+            return;
         }
+
+        bringWindowToFront();
     });
 
     app.on("open-url", (_e: Event, url: string) => {
