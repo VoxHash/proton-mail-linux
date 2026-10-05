@@ -10,11 +10,15 @@ Current desktop app version: **1.15.0**.
 
 ## Features
 
-- Official Proton Mail + Calendar desktop shell (Electron Forge)
+- Proton Mail + Calendar desktop shell (Electron Forge), based on upstream inbox-desktop
 - Linux system tray (StatusNotifier) with Show/Hide, Mail, Calendar, Compose, Quit
 - Close-to-tray and start-minimized toggles in the application menu (Linux/Windows)
 - Deb / RPM / ZIP packaging targets via Electron Forge
 - Full WebClients monorepo retained for shared `@proton/*` packages
+
+### Community packaging (not official Proton)
+
+GitHub Release assets such as `Proton-Mail-linux-x64-*.zip` are **unsigned community packages** built from this fork with `SKIP_CODESIGN=true`. They are **not** an official Proton release channel, are **not** signed or notarized by Proton AG, and are **not** distributed via proton.me. Prefer Proton’s own Linux builds if you need vendor-signed binaries. This fork exists for tray behaviour and a public-install path.
 
 ## Requirements
 
@@ -51,12 +55,16 @@ yarn workspace proton-inbox-desktop test
 yarn workspace proton-inbox-desktop start
 ```
 
-Package a Linux build (unsigned local package):
+Package a Linux build (**unsigned community package**, not official Proton):
 
 ```bash
 cd applications/inbox-desktop
 SKIP_CODESIGN=true yarn package --platform=linux --arch=x64
 ```
+
+## Continuous integration
+
+This fork runs GitHub Actions on `push` / `pull_request` to `main` (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)): Node **24**, public `yarn install`, then `yarn workspace proton-inbox-desktop test`. Packaging and GUI smoke tests are local-only.
 
 ## Configuration
 

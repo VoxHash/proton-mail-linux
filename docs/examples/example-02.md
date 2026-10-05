@@ -2,7 +2,7 @@
 
 ## Goal
 
-Produce a local Electron Forge package for Linux x64 without code signing.
+Produce a local Electron Forge package for Linux x64 without code signing. The result is **unsigned community packaging** for this fork — not an official Proton AG release.
 
 ## Prerequisites
 
@@ -38,5 +38,6 @@ SKIP_CODESIGN=true yarn make --platform=linux --arch=x64
 
 ## Notes
 
+- Do not treat GitHub Release zips from this repository as vendor-signed Proton binaries.
 - Signing for distribution is out of scope for this example.
 - Running the packaged app still needs network + Proton login for mail.

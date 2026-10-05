@@ -48,7 +48,7 @@ yarn workspace proton-inbox-desktop test
 yarn workspace proton-inbox-desktop start
 ```
 
-## Linux packages
+## Linux packages (unsigned community builds)
 
 From `applications/inbox-desktop`:
 
@@ -57,6 +57,8 @@ SKIP_CODESIGN=true yarn package --platform=linux --arch=x64
 # or makers:
 SKIP_CODESIGN=true yarn make --platform=linux --arch=x64
 ```
+
+These Forge outputs (and any GitHub Release zip published from them) are **unsigned community packaging** maintained by VoxHash Technologies. They are **not** official Proton AG binaries and are not distributed through proton.me.
 
 Makers configured: `@electron-forge/maker-deb`, `maker-rpm`, `maker-zip`.
 

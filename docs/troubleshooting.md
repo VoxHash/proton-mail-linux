@@ -28,9 +28,11 @@ Or run `node .yarn/releases/yarn-4.18.0.cjs install`.
 
 ## Tray icon missing
 
-- Confirm a StatusNotifier host is running (many GNOME setups need an AppIndicator extension).
+- Confirm a StatusNotifier host is running.
+    - **KDE Plasma**: native StatusNotifier (`org.kde.StatusNotifierWatcher`); no extra extension.
+    - **GNOME**: install and enable an AppIndicator / StatusNotifier shell extension (distro package or [AppIndicator Support](https://extensions.gnome.org/extension/615/appindicator-support/)).
 - Check that the process is still running after closing the window (close-to-tray).
-- Look at Electron logs from `electron-log` under the user data directory.
+- Look at Electron logs under `~/.config/Proton Mail/logs/` (Linux).
 
 ## App opens then blank / cannot sign in
 

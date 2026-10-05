@@ -15,7 +15,7 @@ yarn workspace proton-inbox-desktop test
 yarn workspace proton-inbox-desktop start
 ```
 
-Optional local Linux package (unsigned):
+Optional local Linux package (**unsigned community packaging**, not official Proton):
 
 ```bash
 cd applications/inbox-desktop

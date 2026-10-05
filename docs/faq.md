@@ -2,7 +2,11 @@
 
 ## Is this the official Proton Mail Linux app?
 
-No. It is a **VoxHash Technologies** fork of Proton’s open-source WebClients / inbox-desktop sources, with tray behaviour and public-install docs. For official builds, use Proton’s releases.
+No. It is a **VoxHash Technologies** fork of Proton’s open-source WebClients / inbox-desktop sources, with tray behaviour and public-install docs. For official builds, use Proton’s releases from proton.me.
+
+## Is the GitHub Release zip an official Proton package?
+
+No. Assets such as `Proton-Mail-linux-x64-*.zip` are **unsigned community packages** from this fork (`SKIP_CODESIGN=true` Electron Forge output). They are not signed, notarized, or published by Proton AG, and they are not the same channel as Proton’s own `.deb` / `.rpm` downloads.
 
 ## Why keep the whole monorepo?
 

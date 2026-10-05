@@ -31,6 +31,10 @@ Keep root workspaces limited to `applications/inbox-desktop` and `packages/*` un
 - Use conventional commit messages (`fix:`, `docs:`, `feat:`, `chore:`)
 - Update `CHANGELOG.md` and docs when behaviour or install steps change
 
+## Continuous integration
+
+Pushes and pull requests to `main` run [`.github/workflows/ci.yml`](.github/workflows/ci.yml): Node 24, public-registry `yarn install`, then `yarn workspace proton-inbox-desktop test`. Keep changes compatible with that public workspace set (no private Nexus / `@rowsncolumns` requirements).
+
 ## Pull requests
 
 - Describe motivation, approach, and how you tested (distro, desktop environment, Node version)
