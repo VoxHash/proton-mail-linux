@@ -3,16 +3,9 @@
     "private": true,
     "license": "GPL-3.0",
     "workspaces": [
-        "applications/*",
-        "applications/pass-desktop/native",
+        "applications/inbox-desktop",
         "packages/*",
-        "packages/wasm/*",
-        "packages/pass/docs/starlight",
-        "tests",
-        "tests/mail-renderer",
-        "tests/packages/*",
-        "utilities/*",
-        "vendor/*/*"
+        "packages/wasm/*"
     ],
     "scripts": {
         "app-versions": "bash utilities/app-versions/app-versions.sh",

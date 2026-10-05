@@ -1,6 +1,5 @@
-import type { Config } from "jest";
-
-const jestConfig: Config = {
+/** @type {import('jest').Config} */
+const jestConfig = {
     clearMocks: true,
     testEnvironment: "node",
     setupFiles: ["<rootDir>/jest.setup.ts"],
@@ -14,4 +13,4 @@ const jestConfig: Config = {
     },
 };
 
-export default jestConfig;
+module.exports = jestConfig;
