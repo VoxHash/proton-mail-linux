@@ -1,77 +1,122 @@
-# Web clients
+# proton-mail-linux
 
-This project is a monorepo hosting the Proton web clients. It includes the web applications, their dependencies & shared modules as well as all tooling surrounding development of the web clients (as well as some additional miscellaneous things).
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/VoxHash/proton-mail-linux)](https://github.com/VoxHash/proton-mail-linux/releases) [![Issues](https://img.shields.io/github/issues/VoxHash/proton-mail-linux)](https://github.com/VoxHash/proton-mail-linux/issues)
 
-- <img src="./applications/mail/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Mail</span>
-- <img src="./applications/calendar/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Calendar</span>
-- <img src="./applications/drive/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Drive</span>
-- <img src="./applications/account/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Account</span>
-- <img src="./applications/vpn-settings/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton VPN</span>
-- <img src="./applications/pass/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Pass</span>
-- <img src="./applications/wallet/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Wallet</span>
-- <img src="./applications/lumo/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Lumo</span>
-- <img src="./applications/meet/src/favicon.svg" style="vertical-align: middle" height="20" width="20" /> <span style="vertical-align: middle; display: inline-block">Proton Meet</span>
+Proton Mail desktop client for Linux (and Windows), maintained by **VoxHash Technologies** as a fork of [ProtonMail/WebClients](https://github.com/ProtonMail/WebClients).
 
-Technically, this monorepo is based on Yarn & Yarn Workspaces, with unified versioning for all packages inside.
+This fork focuses on **`applications/inbox-desktop`** (Electron) with a **system tray**: close-to-tray, start minimized, and tray actions for Mail / Calendar / Compose — matching the tray experience Proton Pass and Proton VPN already offer on Linux.
 
-## Getting Started
+Current desktop app version: **1.15.0**.
 
-### Prerequisites
+## Features
 
-You'll need to have the following environment to work with this project:
+- Official Proton Mail + Calendar desktop shell (Electron Forge)
+- Linux system tray (StatusNotifier) with Show/Hide, Mail, Calendar, Compose, Quit
+- Close-to-tray and start-minimized toggles in the application menu (Linux/Windows)
+- Deb / RPM / ZIP packaging targets via Electron Forge
+- Full WebClients monorepo retained for shared `@proton/*` packages
 
-- Node.js LTS
-- Yarn 4
-- git
+## Requirements
 
-See `package.json` for specific version requirements.
+| Dependency     | Notes                                                            |
+| -------------- | ---------------------------------------------------------------- |
+| Node.js        | **^24.18.0** (see `package.json` `engines`)                      |
+| Yarn           | **4.18.0** (Corepack / `.yarn/releases`)                         |
+| Linux desktop  | Tray needs a StatusNotifier host (KDE, GNOME+AppIndicator, etc.) |
+| Proton account | Required to sign in and use Mail/Calendar at runtime             |
+| Disk / RAM     | Full monorepo install is large (multi‑GB `node_modules`)         |
 
-### Installation
+### Public-build note
 
-```shell
-# Clone the project
-git clone https://github.com/ProtonMail/WebClients.git
-git clone git@github.com:ProtonMail/WebClients.git
+Proton Docs spreadsheet packages (`@rowsncolumns/*`) live in a private `vendor/` tree that is **not** published on GitHub. This fork’s root `package.json` workspaces include **`applications/inbox-desktop`**, **`packages/*`**, and **`packages/wasm/*`** only, so a public clone can install and build the desktop shell without private Docs editor vendor code or Proton’s internal npm scopes.
 
-# Install all dependencies for the entire monorepo & symlink
-# local dependents to one another
+`.yarnrc.yml` in this fork points at the public Yarn registry (Proton Nexus scopes are removed) so installs do not hang on unreachable private hosts.
+
+## Quick start (Linux)
+
+```bash
+git clone https://github.com/VoxHash/proton-mail-linux.git
+cd proton-mail-linux
+
+# Node 24.18+ and Yarn 4.18
+corepack enable
+corepack prepare yarn@4.18.0 --activate
+
 yarn install
 
-# Run web clients by running proton-<package-name>
-# Example: proton mail web client
-yarn workspace proton-mail start
+# Unit tests for the desktop app (including tray)
+yarn workspace proton-inbox-desktop test
+
+# Dev run (loads Proton web clients; needs network + Proton login)
+yarn workspace proton-inbox-desktop start
 ```
 
-For additional details on how to interact with the monorepo, see the [yarn docs](https://yarnpkg.com/) for reference.
+Package a Linux build (unsigned local package):
 
-## How VPN app differs from the rest
-
-VPN is present in both proton.me and protonvpn.com. However, they are served differently. Some parts of VPN are shared, hosted within `@proton/components` or `@proton/shared`, however, the entry points to them are different.
-
-For protonvpn.com, the entry point comes from `applications/vpn-settings` and for account.proton.me/u/{X}/vpn, the entry point is `applications/account`.
-
-Since both domains are separate, we don't share a local SSO between them. Therefore, we need to serve both applications separately:
-
-```shell
-# To serve VPN through vpn-settings
-yarn workspace --port 8050 proton-vpn-settings start
-
-# To serve VPN through account
-yarn start-all --applications "proton-account"
+```bash
+cd applications/inbox-desktop
+SKIP_CODESIGN=true yarn package --platform=linux --arch=x64
 ```
 
-## How to version an application manually
+## Configuration
 
-While being on the `main` branch for a clean release.
+Copy defaults and override as needed:
 
-From the root folder, run `yarn workspace @proton/version run version --applications proton-X --version x.x.x.x`
+```bash
+cp applications/inbox-desktop/.env.default applications/inbox-desktop/.env
+```
 
-## Help us to translate the project
+| Variable | Purpose |
+| --- | --- |
+| `NODE_ENV` | `production` / development |
+| `RELEASE` | `production` or `beta` channel |
+| `BASE_LOCAL_URL` | Web client base used in local SSO / dev (`proton.dev:443` by default) |
+| `SKIP_CODESIGN` | Set `true` for local Linux packages without Apple/Windows signing |
+| `APPLE_ID` / `APPLE_PASSWORD` / `APPLE_TEAM_ID` | macOS notarization only |
+| `WINDOWS_PACKAGE_SIGNING` | Windows Authenticode (`yes` / `no`) |
 
-You can learn more about it on [our blog post](https://proton.me/blog/translation-community).
+Runtime mail data uses your Proton credentials in the app UI — there is no API token env var for day-to-day use.
+
+## Documentation
+
+| Doc                                        | Description                           |
+| ------------------------------------------ | ------------------------------------- |
+| [Getting started](docs/getting-started.md) | Prerequisites and first install       |
+| [Quick start](docs/quick-start.md)         | Shortest path to tray-enabled desktop |
+| [Installation](docs/installation.md)       | Platform install details              |
+| [Configuration](docs/configuration.md)     | Env vars and tray settings            |
+| [Usage](docs/usage.md)                     | Tray and menu behaviour               |
+| [CLI](docs/cli.md)                         | Yarn workspace scripts                |
+| [API](docs/api.md)                         | Desktop IPC / settings surface        |
+| [Architecture](docs/architecture.md)       | How inbox-desktop fits the monorepo   |
+| [Troubleshooting](docs/troubleshooting.md) | Install and tray failures             |
+| [FAQ](docs/faq.md)                         | Frequent questions                    |
+
+## Examples
+
+- [Example 01 — Install and run tray unit tests](docs/examples/example-01.md)
+- [Example 02 — Package a Linux build](docs/examples/example-02.md)
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Report vulnerabilities to contact@voxhash.dev.
+
+## Support
+
+See [SUPPORT.md](SUPPORT.md).
+
+## Upstream
+
+This repository tracks [ProtonMail/WebClients](https://github.com/ProtonMail/WebClients). Upstream license is **GPL-3.0**. Tray and documentation changes in this fork are likewise GPL-3.0.
 
 ## License
 
-The code and data files in this distribution are licensed under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See https://www.gnu.org/licenses/ for a copy of this license.
-
-See [LICENSE](LICENSE) file
+[GPL-3.0](LICENSE) — same as upstream Proton WebClients.
