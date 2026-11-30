@@ -4,6 +4,7 @@ import { setApplicationMenu } from "./menuApplication";
 
 jest.mock("electron", () => ({
     app: {
+        on: jest.fn(),
         getVersion: jest.fn(() => "1.16.1"),
         getPath: jest.fn(() => "/mock/path"),
         getLoginItemSettings: jest.fn(() => ({ openAtLogin: false })),
@@ -50,6 +51,10 @@ jest.mock("../isProdEnv", () => ({
 jest.mock("../../store/settingsStore", () => ({
     getSettings: jest.fn(),
     updateSettings: jest.fn(),
+}));
+
+jest.mock("../protocol/default", () => ({
+    setDefaultMailtoApp: jest.fn(),
 }));
 
 jest.mock("../profiler/profiler", () => ({
