@@ -26,6 +26,8 @@ describe("settingsStore", () => {
                 releaseCategory: RELEASE_CATEGORIES.STABLE,
                 rolloutProportion: -1,
                 mailtoBannerDismissedPermanently: false,
+                closeToTray: true,
+                startMinimized: false,
             });
 
             updateSettings({
@@ -66,6 +68,26 @@ describe("settingsStore", () => {
                 "settings",
                 expect.objectContaining({
                     rolloutProportion: expect.any(Number),
+                }),
+            );
+        });
+
+        it("should update settings automatically if closeToTray is missing", () => {
+            MockedStore.INSTANCE.get.mockReturnValue({
+                overrideError: false,
+                spellChecker: false,
+                releaseCategory: RELEASE_CATEGORIES.STABLE,
+                rolloutProportion: -1,
+                mailtoBannerDismissedPermanently: false,
+            });
+
+            getSettings();
+
+            expect(MockedStore.INSTANCE.set).toHaveBeenCalledWith(
+                "settings",
+                expect.objectContaining({
+                    closeToTray: true,
+                    startMinimized: false,
                 }),
             );
         });
