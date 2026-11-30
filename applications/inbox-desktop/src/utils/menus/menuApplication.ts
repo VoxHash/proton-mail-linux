@@ -69,6 +69,32 @@ const showAboutDialog = () => {
 export const setApplicationMenu = () => {
     const quitMenuProps: MenuProps["submenu"] = isMac ? [] : [{ role: "quit", label: c("App menu").t`Quit` }];
     const hardwareAccelerationDisabled = getSettings().disableHardwareAcceleration;
+    const settings = getSettings();
+    const closeToTrayEnabled = settings.closeToTray !== false;
+    const startMinimizedEnabled = Boolean(settings.startMinimized);
+    const traySettingsMenuItems: MenuItemConstructorOptions[] = isMac
+        ? []
+        : [
+              { type: "separator" },
+              {
+                  id: "close-to-tray",
+                  label: c("App menu").t`Close to system tray`,
+                  type: "checkbox",
+                  checked: closeToTrayEnabled,
+                  click: (item) => {
+                      updateSettings({ closeToTray: item.checked });
+                  },
+              },
+              {
+                  id: "start-minimized",
+                  label: c("App menu").t`Start minimized`,
+                  type: "checkbox",
+                  checked: startMinimizedEnabled,
+                  click: (item) => {
+                      updateSettings({ startMinimized: item.checked });
+                  },
+              },
+          ];
     const setDefaultMailtoMenuItem: MenuItemConstructorOptions = {
         label: c("App menu").t`Set as default email app`,
         type: "normal",
@@ -181,6 +207,7 @@ export const setApplicationMenu = () => {
                             });
                     },
                 },
+                ...traySettingsMenuItems,
                 ...quitMenuProps,
             ],
         },
@@ -375,6 +402,15 @@ export const setApplicationMenu = () => {
                     },
                 },
                 setDefaultMailtoMenuItem,
+                {
+                    id: "start-minimized",
+                    label: c("App menu").t`Start minimized`,
+                    type: "checkbox",
+                    checked: startMinimizedEnabled,
+                    click: (item) => {
+                        updateSettings({ startMinimized: item.checked });
+                    },
+                },
                 {
                     label: c("App menu").t`Uninstall ${MAIL_APP_NAME}`,
                     type: "normal",

@@ -26,6 +26,7 @@ import { profiler } from "../profiler/profiler";
 import { readAndClearOpenCalendarArgs, readAndClearOpenMailArgs, urlHasOpenMailParams } from "../protocol/deep_links";
 import { readAndClearMailtoArgs, urlHasMailto } from "../protocol/mailto";
 import { sentryReport } from "../sentryReport";
+import { isAppQuitting } from "../tray/appQuitting";
 import { addHashToCurrentURL } from "../urls/urlHelpers";
 import { watchForStuckLoader } from "./utils/stuckViewTracker";
 import {
@@ -138,6 +139,10 @@ export const viewCreationAppStartup = async () => {
             return;
         }
 
+        if (isAppQuitting()) {
+            return;
+        }
+
         event.preventDefault();
 
         if (isMac) {
@@ -200,7 +205,9 @@ export const viewCreationAppStartup = async () => {
 
     loadURL("mail", getAppURL().mail).then(() => {
         showView("mail");
-        mainWindow!.show();
+        if (!getSettings().startMinimized) {
+            mainWindow!.show();
+        }
         profiler.markWindowShownAndWriteReport();
     });
 };
@@ -840,6 +847,10 @@ export const bringWindowToFront = () => {
     if (isWindows) {
         mainLogger.debug("Main window topMost On, focus and Off");
         mainWindow.setAlwaysOnTop(true);
+    }
+
+    if (isLinux || isWindows) {
+        mainWindow.setSkipTaskbar(false);
     }
 
     mainWindow.show();
